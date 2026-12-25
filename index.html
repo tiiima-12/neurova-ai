@@ -1,0 +1,488 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NEUROVA | AI Intelligence Dashboard</title>
+
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+
+        .dashboard-hero {
+            background: linear-gradient(120deg, #352166, #1e293b);
+            border-radius: 18px;
+            padding: 30px;
+            margin: 25px 0;
+        }
+
+        .dashboard-hero p {
+            margin: 12px 0 20px;
+            color: #cbd5e1;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .dashboard-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 22px;
+            min-width: 0;
+        }
+
+        .dashboard-card h2 {
+            color: #a78bfa;
+            font-size: 30px;
+            margin-top: 12px;
+        }
+
+        .dashboard-card p {
+            color: #cbd5e1;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .dashboard-link {
+            display: inline-block;
+            background: #7c3aed;
+            color: white;
+            border-radius: 9px;
+            padding: 12px 18px;
+            text-decoration: none;
+            margin: 10px 8px 0 0;
+        }
+
+        .chart-track {
+            height: 12px;
+            background: #334155;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 10px 0 18px;
+        }
+
+        .chart-bar {
+            height: 100%;
+            width: 0%;
+            background: #8b5cf6;
+            border-radius: 8px;
+        }
+
+        .report-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #334155;
+            overflow-wrap: anywhere;
+        }
+
+        .report-item p {
+            margin-top: 6px;
+        }
+
+        @media (max-width: 1100px) {
+
+            .dashboard-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 650px) {
+
+            .dashboard-stats,
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="logo">
+
+            <h1>NEUROVA</h1>
+
+            <p>AI Intelligence</p>
+
+        </div>
+
+        <nav class="navigation">
+
+            <a href="/index.html" class="active">
+                Overview
+            </a>
+
+            <a href="/lab.html">
+                Evaluation Lab
+            </a>
+
+            <a href="/assistant.html">
+                AI Assistant
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+
+            <strong>NEUROVA Studio</strong>
+
+            <p>AI Intelligence Workspace</p>
+
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <h1>AI Intelligence Dashboard</h1>
+
+        <p>Monitor AI performance and evaluation activity.</p>
+
+        <!-- WELCOME SECTION -->
+
+        <section class="dashboard-hero">
+
+            <h1>Evaluate. Analyze. Improve.</h1>
+
+            <p>
+                An intelligent workspace for AI testing,
+                response evaluation and performance analysis.
+            </p>
+
+            <a class="dashboard-link" href="/assistant.html">
+                Launch AI Assistant
+            </a>
+
+            <a class="dashboard-link" href="/lab.html">
+                Open Evaluation Lab
+            </a>
+
+        </section>
+
+        <!-- LIVE STATISTICS -->
+
+        <section class="dashboard-stats">
+
+            <div class="dashboard-card">
+
+                <p>Total Conversations</p>
+
+                <h2 id="totalChats">0</h2>
+
+            </div>
+
+            <div class="dashboard-card">
+
+                <p>AI Responses</p>
+
+                <h2 id="totalResponses">0</h2>
+
+            </div>
+
+            <div class="dashboard-card">
+
+                <p>Saved Evaluations</p>
+
+                <h2 id="totalEvaluations">0</h2>
+
+            </div>
+
+            <div class="dashboard-card">
+
+                <p>Average Response Time</p>
+
+                <h2 id="averageTime">—</h2>
+
+            </div>
+
+        </section>
+
+        <!-- ANALYTICS -->
+
+        <section class="dashboard-grid">
+
+            <div class="dashboard-card">
+
+                <h3>Response Preferences</h3>
+
+                <p>Response A: <span id="winsA">0</span></p>
+
+                <div class="chart-track">
+                    <div id="barA" class="chart-bar"></div>
+                </div>
+
+                <p>Response B: <span id="winsB">0</span></p>
+
+                <div class="chart-track">
+                    <div id="barB" class="chart-bar"></div>
+                </div>
+
+                <p>Tie: <span id="ties">0</span></p>
+
+                <div class="chart-track">
+                    <div id="barTie" class="chart-bar"></div>
+                </div>
+
+            </div>
+
+            <div class="dashboard-card">
+
+                <h3>Average Quality Scores</h3>
+
+                <p>
+                    Accuracy:
+                    <span id="accuracyScore">—</span>
+                </p>
+
+                <div class="chart-track">
+                    <div id="accuracyBar" class="chart-bar"></div>
+                </div>
+
+                <p>
+                    Instruction Following:
+                    <span id="instructionScore">—</span>
+                </p>
+
+                <div class="chart-track">
+                    <div id="instructionBar" class="chart-bar"></div>
+                </div>
+
+                <p>
+                    Clarity:
+                    <span id="clarityScore">—</span>
+                </p>
+
+                <div class="chart-track">
+                    <div id="clarityBar" class="chart-bar"></div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- RECENT EVALUATIONS -->
+
+        <section class="dashboard-card">
+
+            <h3>Recent Evaluations</h3>
+
+            <div id="recentReports"></div>
+
+            <a class="dashboard-link" href="/lab.html">
+                View Evaluation Lab
+            </a>
+
+        </section>
+
+    </main>
+
+<script>
+
+function readStorage(key) {
+
+    try {
+
+        const data = JSON.parse(
+            localStorage.getItem(key) || "[]"
+        );
+
+        return Array.isArray(data) ? data : [];
+
+    } catch {
+
+        return [];
+    }
+}
+
+function updateDashboard() {
+
+    const chats = readStorage("neurovaConversations");
+
+    const evaluations = readStorage("neurovaEvaluationsV2");
+
+    // TOTAL STATISTICS
+
+    document.getElementById("totalChats")
+        .textContent = chats.length;
+
+    const responseCount = chats.reduce((total, chat) => {
+
+        return total + (chat.messages || []).filter(
+
+            message => message.role === "assistant"
+
+        ).length;
+
+    }, 0);
+
+    document.getElementById("totalResponses")
+        .textContent = responseCount;
+
+    document.getElementById("totalEvaluations")
+        .textContent = evaluations.length;
+
+    // RESPONSE TIMES
+
+    const times = [];
+
+    evaluations.forEach(report => {
+
+        const values = report.responseTimes || {};
+
+        ["A", "B"].forEach(side => {
+
+            if (
+                typeof values[side] === "number" &&
+                Number.isFinite(values[side])
+            ) {
+
+                times.push(values[side]);
+            }
+        });
+    });
+
+    if (times.length) {
+
+        const average = times.reduce(
+            (sum, value) => sum + value, 0
+        ) / times.length;
+
+        document.getElementById("averageTime")
+            .textContent = average.toFixed(2) + "s";
+
+    } else {
+
+        document.getElementById("averageTime")
+            .textContent = "—";
+    }
+
+    // RESPONSE PREFERENCES
+
+    const winsA = evaluations.filter(
+        item => item.preferred === "A"
+    ).length;
+
+    const winsB = evaluations.filter(
+        item => item.preferred === "B"
+    ).length;
+
+    const ties = evaluations.filter(
+        item => item.preferred === "Tie"
+    ).length;
+
+    document.getElementById("winsA").textContent = winsA;
+
+    document.getElementById("winsB").textContent = winsB;
+
+    document.getElementById("ties").textContent = ties;
+
+    const total = winsA + winsB + ties;
+
+    document.getElementById("barA").style.width =
+        (total ? winsA / total * 100 : 0) + "%";
+
+    document.getElementById("barB").style.width =
+        (total ? winsB / total * 100 : 0) + "%";
+
+    document.getElementById("barTie").style.width =
+        (total ? ties / total * 100 : 0) + "%";
+
+    // AVERAGE QUALITY SCORES
+
+    const names = [
+        ["accuracyScore", "accuracyBar"],
+        ["instructionScore", "instructionBar"],
+        ["clarityScore", "clarityBar"]
+    ];
+
+    names.forEach((name, index) => {
+
+        const scores = [];
+
+        evaluations.forEach(report => {
+
+            ["A", "B"].forEach(side => {
+
+                const score = report.scores?.[side]?.[index];
+
+                if (
+                    typeof score === "number" &&
+                    score >= 1 && score <= 5
+                ) {
+
+                    scores.push(score);
+                }
+            });
+        });
+
+        const average = scores.length
+            ? scores.reduce((sum, score) => sum + score, 0)
+                / scores.length
+            : 0;
+
+        document.getElementById(name[0]).textContent =
+            scores.length ? average.toFixed(1) + "/5" : "—";
+
+        document.getElementById(name[1]).style.width =
+            (average / 5 * 100) + "%";
+    });
+
+    // RECENT EVALUATIONS
+
+    const recent = document.getElementById("recentReports");
+
+    recent.replaceChildren();
+
+    if (!evaluations.length) {
+
+        recent.textContent = "No evaluations saved yet.";
+
+        return;
+    }
+
+    evaluations.slice(0, 5).forEach(report => {
+
+        const item = document.createElement("div");
+
+        item.className = "report-item";
+
+        const heading = document.createElement("strong");
+
+        heading.textContent = report.prompt;
+
+        const result = document.createElement("p");
+
+        result.textContent =
+            "Preferred response: " + report.preferred;
+
+        item.append(heading, result);
+
+        recent.appendChild(item);
+    });
+}
+
+updateDashboard();
+
+window.addEventListener("storage", updateDashboard);
+
+</script>
+
+</body>
+</html>

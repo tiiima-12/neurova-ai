@@ -1,0 +1,578 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NEUROVA | Evaluation Lab</title>
+
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        .lab-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 15px;
+            padding: 22px;
+            margin: 18px 0;
+            min-width: 0;
+        }
+
+        .lab-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .lab-card textarea,
+        .lab-card select {
+            box-sizing: border-box;
+            width: 100%;
+            background: #101827;
+            color: white;
+            padding: 12px;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            margin: 10px 0;
+            font: inherit;
+        }
+
+        .lab-card textarea {
+            resize: vertical;
+        }
+
+        .lab-card label {
+            display: block;
+            margin-top: 10px;
+        }
+
+        .lab-card button {
+            margin: 8px 5px 8px 0;
+            cursor: pointer;
+        }
+
+        .lab-time {
+            color: #a78bfa;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .lab-report {
+            border-bottom: 1px solid #475569;
+            padding: 15px 0;
+            overflow-wrap: anywhere;
+        }
+
+        #labNotice {
+            color: #a78bfa;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 800px) {
+            .lab-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h1>NEUROVA</h1>
+            <p>AI Intelligence</p>
+        </div>
+
+        <nav class="navigation">
+
+            <a href="/index.html">Overview</a>
+
+            <a href="/lab.html" class="active">
+                Evaluation Lab
+            </a>
+
+            <a href="/assistant.html">
+                AI Assistant
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>NEUROVA Studio</strong>
+            <p>AI Evaluation Workspace</p>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <h1>AI Response Evaluation Lab</h1>
+
+        <p>Compare AI responses and evaluate their quality.</p>
+
+        <!-- USER PROMPT -->
+
+        <div class="lab-card">
+
+            <h2>Evaluation Prompt</h2>
+
+            <textarea
+                id="prompt"
+                rows="4"
+                placeholder="Enter a question or testing prompt..."
+            ></textarea>
+
+        </div>
+
+        <!-- RESPONSE COMPARISON -->
+
+        <div class="lab-grid">
+
+            <div class="lab-card">
+
+                <h2>Response A</h2>
+
+                <button id="generateA" type="button">
+                    Generate Response A
+                </button>
+
+                <p id="timeA" class="lab-time">
+                    Response time: Not measured
+                </p>
+
+                <textarea
+                    id="responseA"
+                    rows="9"
+                    placeholder="Generate or paste Response A..."
+                ></textarea>
+
+                <div id="scoresA"></div>
+
+            </div>
+
+            <div class="lab-card">
+
+                <h2>Response B</h2>
+
+                <button id="generateB" type="button">
+                    Generate Response B
+                </button>
+
+                <p id="timeB" class="lab-time">
+                    Response time: Not measured
+                </p>
+
+                <textarea
+                    id="responseB"
+                    rows="9"
+                    placeholder="Generate or paste Response B..."
+                ></textarea>
+
+                <div id="scoresB"></div>
+
+            </div>
+
+        </div>
+
+        <!-- EVALUATION -->
+
+        <div class="lab-card">
+
+            <h2>Evaluation Results</h2>
+
+            <label for="winner">Preferred Response</label>
+
+            <select id="winner">
+
+                <option value="">Select response</option>
+                <option value="A">Response A</option>
+                <option value="B">Response B</option>
+                <option value="Tie">Both are equal</option>
+
+            </select>
+
+            <label for="notes">Evaluation Notes</label>
+
+            <textarea
+                id="notes"
+                rows="5"
+                placeholder="Explain why you selected this response..."
+            ></textarea>
+
+            <button id="saveReport" type="button">
+                Save Evaluation
+            </button>
+
+            <button id="exportReport" type="button">
+                Export Reports
+            </button>
+
+            <p id="labNotice" role="status"></p>
+
+        </div>
+
+        <!-- SAVED REPORTS -->
+
+        <div class="lab-card">
+
+            <h2>Saved Evaluation Reports</h2>
+
+            <div id="reportList"></div>
+
+        </div>
+
+    </main>
+
+<script>
+
+const criteria = [
+    "Accuracy",
+    "Instruction Following",
+    "Clarity"
+];
+
+const times = { A: null, B: null };
+
+let reports = [];
+
+try {
+
+    reports = JSON.parse(
+        localStorage.getItem("neurovaEvaluationsV2") || "[]"
+    );
+
+    if (!Array.isArray(reports)) reports = [];
+
+} catch {
+
+    reports = [];
+}
+
+function notify(message) {
+
+    document.getElementById("labNotice")
+        .textContent = message;
+}
+
+// CREATE RATING SELECTORS
+["A", "B"].forEach(side => {
+
+    const container = document.getElementById(
+        "scores" + side
+    );
+
+    criteria.forEach((criterion, index) => {
+
+        const label = document.createElement("label");
+
+        label.textContent = criterion;
+
+        const select = document.createElement("select");
+
+        select.id = "score" + side + index;
+
+        label.htmlFor = select.id;
+
+        const placeholder = new Option("Select rating", "");
+
+        select.appendChild(placeholder);
+
+        [
+            "Very Poor",
+            "Poor",
+            "Average",
+            "Good",
+            "Excellent"
+        ].forEach((name, i) => {
+
+            select.appendChild(
+                new Option((i + 1) + " - " + name, i + 1)
+            );
+        });
+
+        container.append(label, select);
+    });
+});
+
+// GENERATE AI RESPONSE
+async function generateResponse(side) {
+
+    const prompt = document.getElementById("prompt")
+        .value.trim();
+
+    if (!prompt) {
+
+        notify("Please enter a prompt first.");
+
+        return;
+    }
+
+    const buttonA = document.getElementById("generateA");
+    const buttonB = document.getElementById("generateB");
+
+    const timeDisplay = document.getElementById("time" + side);
+
+    buttonA.disabled = true;
+    buttonB.disabled = true;
+
+    timeDisplay.textContent = "Generating response...";
+
+    times[side] = null;
+
+    const start = performance.now();
+
+    try {
+
+        const response = await fetch("/api/chat", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                message: prompt,
+
+                messages: [{
+                    role: "user",
+                    content: prompt
+                }]
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.reply) {
+
+            throw new Error("AI connection failed.");
+        }
+
+        const elapsed = (
+            (performance.now() - start) / 1000
+        ).toFixed(2);
+
+        times[side] = Number(elapsed);
+
+        document.getElementById("response" + side)
+            .value = data.reply;
+
+        timeDisplay.textContent =
+            "Response time: " + elapsed + " seconds";
+
+    } catch (error) {
+
+        timeDisplay.textContent = "Generation failed.";
+
+        notify("Unable to connect to the AI model.");
+
+        console.error(error);
+
+    } finally {
+
+        buttonA.disabled = false;
+        buttonB.disabled = false;
+    }
+}
+
+document.getElementById("generateA").onclick = () => {
+
+    generateResponse("A");
+};
+
+document.getElementById("generateB").onclick = () => {
+
+    generateResponse("B");
+};
+
+["A", "B"].forEach(side => {
+
+    document.getElementById("response" + side)
+        .addEventListener("input", () => {
+
+            times[side] = null;
+
+            document.getElementById("time" + side)
+                .textContent = "Response time: Not measured";
+        });
+});
+
+// SAVE EVALUATION
+document.getElementById("saveReport").onclick = () => {
+
+    const scores = {};
+
+    ["A", "B"].forEach(side => {
+
+        scores[side] = criteria.map((_, i) => {
+
+            return Number(
+                document.getElementById(
+                    "score" + side + i
+                ).value
+            );
+        });
+    });
+
+    const report = {
+
+        id: crypto.randomUUID(),
+
+        created: new Date().toISOString(),
+
+        model: "Llama 3.2",
+
+        prompt: document.getElementById("prompt").value.trim(),
+
+        a: document.getElementById("responseA").value.trim(),
+
+        b: document.getElementById("responseB").value.trim(),
+
+        scores: scores,
+
+        preferred: document.getElementById("winner").value,
+
+        notes: document.getElementById("notes").value.trim(),
+
+        responseTimes: { ...times }
+    };
+
+    if (
+        !report.prompt ||
+        !report.a ||
+        !report.b ||
+        !report.preferred ||
+        !report.notes ||
+        scores.A.includes(0) ||
+        scores.B.includes(0)
+    ) {
+
+        notify("Please complete all evaluation fields.");
+
+        return;
+    }
+
+    const updated = [report, ...reports];
+
+    try {
+
+        localStorage.setItem(
+            "neurovaEvaluationsV2",
+            JSON.stringify(updated)
+        );
+
+        reports = updated;
+
+        notify("Evaluation saved successfully!");
+
+        renderReports();
+
+    } catch {
+
+        notify("Unable to save report.");
+    }
+};
+
+// DISPLAY SAVED REPORTS
+function renderReports() {
+
+    const list = document.getElementById("reportList");
+
+    list.replaceChildren();
+
+    if (!reports.length) {
+
+        list.textContent = "No evaluations saved yet.";
+
+        return;
+    }
+
+    reports.forEach(report => {
+
+        const card = document.createElement("div");
+
+        card.className = "lab-report";
+
+        const title = document.createElement("h3");
+
+        title.textContent = report.prompt;
+
+        const result = document.createElement("p");
+
+        result.textContent =
+            "Preferred response: " + report.preferred;
+
+        const note = document.createElement("p");
+
+        note.textContent = report.notes;
+
+        const remove = document.createElement("button");
+
+        remove.textContent = "Delete Report";
+
+        remove.onclick = () => {
+
+            if (!confirm("Delete evaluation?")) return;
+
+            const updated = reports.filter(
+                item => item.id !== report.id
+            );
+
+            try {
+
+                localStorage.setItem(
+                    "neurovaEvaluationsV2",
+                    JSON.stringify(updated)
+                );
+
+                reports = updated;
+
+                renderReports();
+
+            } catch {
+
+                notify("Unable to delete report.");
+            }
+        };
+
+        card.append(title, result, note, remove);
+
+        list.appendChild(card);
+    });
+}
+
+// EXPORT REPORTS
+document.getElementById("exportReport").onclick = () => {
+
+    const file = new Blob(
+        [JSON.stringify(reports, null, 2)],
+        { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(file);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download = "neurova-evaluation-report.json";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+renderReports();
+
+</script>
+
+</body>
+</html>

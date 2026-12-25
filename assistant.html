@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NEUROVA | AI Assistant</title>
+
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h1>NEUROVA</h1>
+            <p>AI Intelligence</p>
+        </div>
+
+        <button id="newChat" class="new-chat" type="button">
+            + New Chat
+        </button>
+
+        <nav class="navigation">
+            <a href="/index.html">Overview</a>
+
+            <a href="/lab.html">Evaluation Lab</a>
+
+            <a href="/assistant.html" class="active">
+                AI Assistant
+            </a>
+        </nav>
+
+        <div class="history-section">
+
+            <h3>Chat History</h3>
+
+            <div id="chatHistory"></div>
+
+        </div>
+
+        <div class="sidebar-footer">
+            <strong>NEUROVA Studio</strong>
+            <p>AI Workspace</p>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="assistant-header">
+            <h1>NEUROVA AI Assistant</h1>
+
+            <p>Your intelligent workspace companion.</p>
+
+            <p>Llama 3.2 | Local AI</p>
+        </header>
+        <button id="exportChat" type="button">
+    Export Chat ↓
+</button>
+
+        <div id="chatMessages" class="chat-box">
+
+            <div class="ai-message">
+                Welcome to Neurova AI.
+                How can I help you today?
+            </div>
+
+        </div>
+
+        <div class="chat-input">
+
+            <input
+                id="userInput"
+                type="text"
+                placeholder="Ask Neurova anything..."
+                autocomplete="off"
+            >
+
+            <button id="sendButton" type="button">
+                Send
+            </button>
+
+        </div>
+
+        <div class="assistant-footer">
+            <p>Powered by NEUROVA AI • Llama 3.2</p>
+
+            <small>
+                AI can make mistakes.
+                Verify important information.
+            </small>
+        </div>
+
+    </main>
+
+    <script src="/assistant.js"></script>
+
+</body>
+</html>
